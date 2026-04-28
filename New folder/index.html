@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Dashboard</title>
+<style>
+body{font-family:Arial;margin:0;background:#f5f6fa}
+.container{max-width:1200px;margin:auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.tabs button{margin-right:10px;padding:10px;border:none;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:20px}
+.card{background:#fff;padding:15px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.btn{padding:6px 10px;margin:5px;border:none;cursor:pointer}
+.interview{background:#2ecc71;color:#fff}
+.reject{background:#e74c3c;color:#fff}
+.delete{background:#333;color:#fff}
+.empty{text-align:center;margin-top:40px;color:#777}
+@media(max-width:600px){.header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h2>Available Jobs</h2>
+<div>
+Interview: <span id="interviewCount">0</span> |
+Rejected: <span id="rejectedCount">0</span>
+</div>
+</div>
+<div class="tabs">
+<button onclick="showTab('all')">All</button>
+<button onclick="showTab('interview')">Interview</button>
+<button onclick="showTab('rejected')">Rejected</button>
+</div>
+<div id="cards" class="cards"></div>
+<div id="empty" class="empty" style="display:none">
+<h3>No Jobs Available</h3>
+<p>Please add or select jobs</p>
+</div>
+</div>
+<script>
+const jobs=[
+{id:1,company:"Google",position:"Frontend Dev",location:"Remote",type:"Full-time",salary:"$5000",description:"Build UI"},
+{id:2,company:"Meta",position:"Backend Dev",location:"USA",type:"Full-time",salary:"$6000",description:"API dev"},
+{id:3,company:"Amazon",position:"Cloud Eng",location:"UK",type:"Remote",salary:"$7000",description:"AWS work"},
+{id:4,company:"Netflix",position:"UI Dev",location:"Canada",type:"Contract",salary:"$4000",description:"UI design"},
+{id:5,company:"Tesla",position:"Software Eng",location:"USA",type:"Full-time",salary:"$8000",description:"Car software"},
+{id:6,company:"Apple",position:"iOS Dev",location:"USA",type:"Full-time",salary:"$7500",description:"App dev"},
+{id:7,company:"Spotify",position:"Web Dev",location:"Remote",type:"Part-time",salary:"$3000",description:"Music UI"},
+{id:8,company:"Microsoft",position:"Fullstack",location:"USA",type:"Full-time",salary:"$8500",description:"Full app"}
+];
+let interviewJobs=[];
+let rejectedJobs=[];
+let currentTab='all';
+
+function render(){
+const container=document.getElementById('cards');
+container.innerHTML='';
+let data=[];
+if(currentTab==='all') data=jobs;
+if(currentTab==='interview') data=interviewJobs;
+if(currentTab==='rejected') data=rejectedJobs;
+
+if(data.length===0){
+document.getElementById('empty').style.display='block';
+return;
+}else{
+document.getElementById('empty').style.display='none';
+}
+
+data.forEach(job=>{
+const div=document.createElement('div');
+div.className='card';
+div.innerHTML=`
+<h3>${job.company}</h3>
+<p>${job.position}</p>
+<p>${job.location}</p>
+<p>${job.type}</p>
+<p>${job.salary}</p>
+<p>${job.description}</p>
+<button class='btn interview' onclick='markInterview(${job.id})'>Interview</button>
+<button class='btn reject' onclick='markRejected(${job.id})'>Rejected</button>
+<button class='btn delete' onclick='deleteJob(${job.id})'>Delete</button>
+`;
+container.appendChild(div);
+});
+updateCounts();
+}
+
+function markInterview(id){
+const job=jobs.find(j=>j.id===id);
+if(!interviewJobs.includes(job)){
+interviewJobs.push(job);
+rejectedJobs=rejectedJobs.filter(j=>j.id!==id);
+}
+render();
+}
+
+function markRejected(id){
+const job=jobs.find(j=>j.id===id);
+if(!rejectedJobs.includes(job)){
+rejectedJobs.push(job);
+interviewJobs=interviewJobs.filter(j=>j.id!==id);
+}
+render();
+}
+
+function deleteJob(id){
+let index=jobs.findIndex(j=>j.id===id);
+if(index>-1) jobs.splice(index,1);
+interviewJobs=interviewJobs.filter(j=>j.id!==id);
+rejectedJobs=rejectedJobs.filter(j=>j.id!==id);
+render();
+}
+
+function updateCounts(){
+document.getElementById('interviewCount').innerText=interviewJobs.length;
+document.getElementById('rejectedCount').innerText=rejectedJobs.length;
+}
+
+function showTab(tab){
+currentTab=tab;
+render();
+}
+
+render();
+</script>
+</body>
+</html>
